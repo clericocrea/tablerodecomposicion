@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Composición — Comandá tu Creatividad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violeta:#7B62F2;--violeta-dark:#5C46D9;--lavanda:#B4ACFF;
+  --menta:#6BFFA9;--crema:#FAF8FF;--tinta:#221A3D;--tinta-soft:#5C5478;
+  --border:#E4DFFF;--radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;background:var(--crema);color:var(--tinta);min-height:100vh;}
+
+/* HEADER */
+.app-header{
+  background:linear-gradient(135deg,#8C76F5 0%,var(--violeta) 55%,#6B52E0 100%);
+  padding:28px 32px 28px;position:relative;overflow:hidden;
+}
+.app-header::before{content:"";position:absolute;width:280px;height:280px;top:-130px;right:-80px;background:radial-gradient(circle,rgba(255,255,255,0.18),transparent 70%);border-radius:50%;}
+.app-header::after{content:"";position:absolute;width:180px;height:180px;bottom:-90px;left:-50px;background:radial-gradient(circle,rgba(107,255,169,0.2),transparent 70%);border-radius:50%;}
+.header-inner{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.75);margin-bottom:4px;}
+.header-inner h1{font-size:clamp(22px,4vw,34px);font-weight:800;color:white;letter-spacing:-0.02em;line-height:1.1;}
+.header-inner h1 span{color:var(--menta);}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.hbtn{font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;padding:10px 18px;border-radius:999px;cursor:pointer;border:none;transition:all 0.2s;}
+.hbtn.outline{background:rgba(255,255,255,0.15);color:white;border:1.5px solid rgba(255,255,255,0.35);}
+.hbtn.outline:hover{background:rgba(255,255,255,0.25);}
+.hbtn.solid{background:var(--menta);color:var(--tinta);}
+.hbtn.solid:hover{background:#7DFFB5;}
+
+/* LAYOUT */
+.app-body{display:grid;grid-template-columns:230px 1fr 260px;gap:0;height:calc(100vh - 110px);overflow:hidden;}
+@media(max-width:900px){.app-body{grid-template-columns:1fr;height:auto;overflow:auto;}}
+
+/* SIDEBAR IZQUIERDO */
+.sidebar{background:white;border-right:1.5px solid var(--border);padding:20px 16px;overflow-y:auto;}
+.sidebar-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--tinta-soft);margin-bottom:12px;}
+
+/* Layouts */
+.layout-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;}
+.layout-thumb{
+  background:var(--crema);border:1.5px solid var(--border);border-radius:12px;
+  padding:8px;cursor:pointer;transition:all 0.15s;aspect-ratio:1/1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  position:relative;overflow:hidden;
+}
+.layout-thumb:hover{border-color:var(--violeta);box-shadow:0 0 0 2px rgba(123,98,242,0.15);}
+.layout-thumb.active{border-color:var(--violeta);background:#F0EDFF;box-shadow:0 0 0 2px rgba(123,98,242,0.2);}
+.layout-thumb svg{width:100%;height:100%;}
+.layout-name{font-size:10px;font-weight:600;color:var(--tinta-soft);text-align:center;margin-top:4px;}
+
+/* Elementos */
+.elements-list{display:flex;flex-direction:column;gap:6px;margin-bottom:24px;}
+.elem-btn{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 12px;border-radius:12px;
+  border:1.5px solid var(--border);background:var(--crema);
+  cursor:pointer;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;
+  color:var(--tinta);transition:all 0.15s;text-align:left;
+}
+.elem-btn:hover{border-color:var(--violeta);background:#F0EDFF;color:var(--violeta);}
+.elem-icon{font-size:16px;width:24px;text-align:center;}
+
+/* Colores de fondo */
+.bg-colors{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.bg-swatch{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);cursor:pointer;transition:transform 0.15s;}
+.bg-swatch:hover{transform:scale(1.15);}
+.bg-swatch.active{box-shadow:0 0 0 3px var(--violeta);}
+
+/* Toggle grilla */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.toggle-label{font-size:13px;font-weight:600;}
+.toggle{position:relative;width:38px;height:22px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{
+  position:absolute;inset:0;border-radius:999px;background:var(--border);cursor:pointer;
+  transition:background 0.2s;
+}
+.toggle-slider::before{
+  content:"";position:absolute;width:16px;height:16px;border-radius:50%;
+  background:white;top:3px;left:3px;transition:transform 0.2s;
+  box-shadow:0 1px 4px rgba(0,0,0,0.2);
+}
+.toggle input:checked + .toggle-slider{background:var(--violeta);}
+.toggle input:checked + .toggle-slider::before{transform:translateX(16px);}
+
+/* CANVAS CENTRAL */
+.canvas-wrap{
+  background:#E8E4F5;display:flex;align-items:center;justify-content:center;
+  padding:24px;overflow:hidden;position:relative;
+}
+#canvas{
+  background:white;position:relative;
+  width:380px;height:380px;flex-shrink:0;
+  box-shadow:0 24px 60px -20px rgba(34,26,61,0.35);
+  border-radius:4px;overflow:hidden;
+  transition:background 0.3s;
+}
+/* Grilla de tercios */
+#canvas.grid-on::before{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(123,98,242,0.25) calc(33.33% - 0.5px), rgba(123,98,242,0.25) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px)),
+    linear-gradient(to right, transparent calc(66.66% - 0.5px), rgba(123,98,242,0.25) calc(66.66% - 0.5px), rgba(123,98,242,0.25) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(123,98,242,0.25) calc(33.33% - 0.5px), rgba(123,98,242,0.25) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(66.66% - 0.5px), rgba(123,98,242,0.25) calc(66.66% - 0.5px), rgba(123,98,242,0.25) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+  pointer-events:none;z-index:100;
+}
+
+/* Elementos en el canvas */
+.cel{
+  position:absolute;cursor:grab;user-select:none;
+  transition:box-shadow 0.15s;
+}
+.cel:active{cursor:grabbing;}
+.cel.selected{outline:2px solid var(--violeta);outline-offset:2px;}
+.cel-del{
+  position:absolute;top:-9px;right:-9px;
+  width:20px;height:20px;border-radius:50%;
+  background:#FF5C5C;color:white;border:none;
+  font-size:12px;cursor:pointer;display:none;
+  align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);z-index:10;
+}
+.cel.selected .cel-del{display:flex;}
+.cel-resize{
+  position:absolute;bottom:-7px;right:-7px;
+  width:16px;height:16px;border-radius:3px;
+  background:var(--violeta);cursor:nwse-resize;display:none;z-index:10;
+}
+.cel.selected .cel-resize{display:block;}
+
+/* Tipos de elementos */
+.cel-logo{
+  background:var(--violeta);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-weight:800;font-size:12px;letter-spacing:0.04em;
+}
+.cel-titulo{font-weight:800;line-height:1.1;letter-spacing:-0.02em;color:var(--tinta);}
+.cel-subtitulo{font-weight:600;line-height:1.3;color:var(--tinta-soft);}
+.cel-cuerpo{font-size:9px;line-height:1.5;color:var(--tinta-soft);font-weight:400;}
+.cel-imagen{
+  background:linear-gradient(135deg,#E4DFFF,#D4F5E5);
+  border-radius:6px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--tinta-soft);font-size:11px;font-weight:600;
+}
+.cel-forma{border-radius:6px;}
+.cel-linea{background:var(--violeta);}
+
+/* PANEL DERECHO */
+.right-panel{background:white;border-left:1.5px solid var(--border);padding:24px 20px;overflow-y:auto;}
+.principle-card{
+  background:linear-gradient(135deg,#8C76F5 0%,var(--violeta) 55%,#6B52E0 100%);
+  border-radius:16px;padding:20px;color:white;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.principle-card::before{content:"";position:absolute;width:120px;height:120px;top:-50px;right:-30px;background:radial-gradient(circle,rgba(255,255,255,0.2),transparent 70%);border-radius:50%;}
+.principle-name{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.8;margin-bottom:6px;position:relative;}
+.principle-title{font-size:19px;font-weight:800;margin-bottom:8px;position:relative;}
+.principle-desc{font-size:13px;line-height:1.55;opacity:0.92;position:relative;}
+
+.tips-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--tinta-soft);margin-bottom:12px;}
+.tip{
+  display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;
+}
+.tip-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.tip-text{font-size:13px;line-height:1.45;color:var(--tinta-soft);}
+
+footer.brand-band{
+  text-align:center;font-size:11px;color:var(--tinta-soft);
+  letter-spacing:0.04em;padding:16px;border-top:1.5px solid var(--border);
+}
+footer.brand-band b{color:var(--violeta);}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--tinta);color:white;padding:11px 22px;
+  border-radius:999px;font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;transition:all 0.3s;z-index:200;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-inner">
+    <div>
+      <div class="eyebrow">Bloque 3 — Comandá tu Creatividad</div>
+      <h1>Tablero de <span>Composición</span></h1>
+    </div>
+    <div class="header-actions">
+      <button class="hbtn outline" id="resetBtn">↺ Limpiar</button>
+      <button class="hbtn solid" id="exportBtn">⬇ Exportar</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-body">
+
+  <!-- SIDEBAR IZQUIERDO -->
+  <div class="sidebar">
+
+    <div class="sidebar-title">Layouts</div>
+    <div class="layout-grid" id="layoutGrid"></div>
+
+    <div class="sidebar-title">Agregar elemento</div>
+    <div class="elements-list">
+      <button class="elem-btn" onclick="addElement('logo')"><span class="elem-icon">⬡</span>Isotipo / Logo</button>
+      <button class="elem-btn" onclick="addElement('titulo')"><span class="elem-icon">T</span>Título</button>
+      <button class="elem-btn" onclick="addElement('subtitulo')"><span class="elem-icon">t</span>Subtítulo</button>
+      <button class="elem-btn" onclick="addElement('cuerpo')"><span class="elem-icon">≡</span>Cuerpo de texto</button>
+      <button class="elem-btn" onclick="addElement('imagen')"><span class="elem-icon">🖼</span>Imagen</button>
+      <button class="elem-btn" onclick="addElement('forma')"><span class="elem-icon">◼</span>Forma de color</button>
+      <button class="elem-btn" onclick="addElement('linea')"><span class="elem-icon">—</span>Línea</button>
+    </div>
+
+    <div class="sidebar-title">Fondo del canvas</div>
+    <div class="bg-colors" id="bgColors"></div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">Grilla de tercios</span>
+      <label class="toggle"><input type="checkbox" id="gridToggle"><span class="toggle-slider"></span></label>
+    </div>
+
+  </div>
+
+  <!-- CANVAS CENTRAL -->
+  <div class="canvas-wrap">
+    <div id="canvas"></div>
+  </div>
+
+  <!-- PANEL DERECHO -->
+  <div class="right-panel" id="rightPanel">
+    <div class="principle-card" id="principleCard">
+      <div class="principle-name">Principio</div>
+      <div class="principle-title" id="pTitle">Elegí un layout</div>
+      <div class="principle-desc" id="pDesc">Seleccioná uno de los layouts de la izquierda para ver el principio de composición que lo explica.</div>
+    </div>
+    <div class="tips-title">Cosas para tener en cuenta</div>
+    <div id="tipsList"></div>
+    <footer class="brand-band" style="margin-top:20px;">Comandá tu Creatividad — <b>Estudio Clericó</b></footer>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+
+// ─── DATOS ───────────────────────────────────────────────
+
+const LAYOUTS = [
+  {
+    id:'centrado',
+    name:'Centrado',
+    principle:'Simetría y jerarquía',
+    desc:'Todo en el eje central. Transmite equilibrio, calma y formalidad. El ojo va directo al centro — funciona cuando el mensaje es uno solo y tiene que ser contundente.',
+    tips:[
+      {icon:'👁️',text:'Respetá el espacio en blanco arriba y abajo, es parte del diseño.'},
+      {icon:'📐',text:'La jerarquía se logra con tamaño: el elemento más grande manda.'},
+      {icon:'⚖️',text:'Si algo no está exactamente centrado, el ojo lo nota. Sé preciso.'},
+    ],
+    elements:[
+      {type:'logo',   x:155, y:60,  w:70,  h:70},
+      {type:'titulo', x:60,  y:155, w:260, h:44},
+      {type:'subtitulo',x:90, y:210, w:200, h:28},
+      {type:'linea',  x:150, y:248, w:80,  h:3},
+      {type:'cuerpo', x:80,  y:265, w:220, h:55},
+    ]
+  },
+  {
+    id:'tercios',
+    name:'Regla de tercios',
+    principle:'Tensión dinámica',
+    desc:'Los elementos clave viven en las intersecciones de la grilla de tercios. Crea movimiento y naturalidad. El ojo viaja por el diseño en vez de quedarse quieto.',
+    tips:[
+      {icon:'#️⃣',text:'Activá la grilla para ver exactamente dónde están los puntos de fuerza.'},
+      {icon:'↔️',text:'Dejá un tercio libre — el espacio vacío es un elemento más.'},
+      {icon:'📌',text:'El elemento más importante siempre en una intersección, no en el centro.'},
+    ],
+    elements:[
+      {type:'imagen',   x:0,   y:0,   w:190, h:250},
+      {type:'titulo',   x:205, y:60,  w:165, h:44},
+      {type:'subtitulo',x:205, y:118, w:165, h:30},
+      {type:'cuerpo',   x:205, y:160, w:165, h:60},
+      {type:'logo',     x:295, y:300, w:50,  h:50},
+    ]
+  },
+  {
+    id:'asimetrico',
+    name:'Asimétrico',
+    principle:'Peso visual',
+    desc:'El desequilibrio intencional genera tensión y modernidad. Un elemento grande a un lado se equilibra con varios pequeños al otro — es la lógica del "peso visual".',
+    tips:[
+      {icon:'⚡',text:'Lo grande y lo pequeño se pueden equilibrar si hay suficiente contraste.'},
+      {icon:'🎯',text:'El elemento más pesado suele ir a la izquierda (lectura natural).'},
+      {icon:'🌬️',text:'El espacio blanco del lado liviano es activo, no vacío.'},
+    ],
+    elements:[
+      {type:'forma',    x:0,   y:0,   w:160, h:380, color:'#7B62F2'},
+      {type:'titulo',   x:175, y:50,  w:190, h:70},
+      {type:'subtitulo',x:175, y:135, w:190, h:30},
+      {type:'cuerpo',   x:175, y:178, w:190, h:70},
+      {type:'logo',     x:20,  y:155, w:120, h:120},
+      {type:'linea',    x:175, y:270, w:100, h:3},
+    ]
+  },
+  {
+    id:'editorial',
+    name:'Editorial',
+    principle:'Ritmo y módulos',
+    desc:'Columnas, bloques y ritmo tipográfico. Cada elemento tiene su zona. Transmite profesionalismo y claridad — ideal para marcas con mucho contenido que contar.',
+    tips:[
+      {icon:'📰',text:'La consistencia en márgenes y espaciado define el nivel del diseño.'},
+      {icon:'🔲',text:'Pensá en módulos: cada sección es una unidad con sentido propio.'},
+      {icon:'🔤',text:'La tipografía hace el trabajo pesado — el peso y el tamaño marcan el ritmo.'},
+    ],
+    elements:[
+      {type:'linea',    x:20,  y:50,  w:340, h:3},
+      {type:'titulo',   x:20,  y:65,  w:340, h:55},
+      {type:'linea',    x:20,  y:132, w:340, h:2},
+      {type:'imagen',   x:20,  y:148, w:155, h:155},
+      {type:'subtitulo',x:188, y:148, w:172, h:30},
+      {type:'cuerpo',   x:188, y:188, w:172, h:115},
+      {type:'linea',    x:20,  y:318, w:340, h:2},
+      {type:'logo',     x:20,  y:330, w:40,  h:40},
+      {type:'cuerpo',   x:72,  y:335, w:200, h:30},
+    ]
+  },
+  {
+    id:'minimalista',
+    name:'Minimalista',
+    principle:'Respiración y foco',
+    desc:'Menos es más. Un solo elemento protagonista con mucho espacio alrededor. El silencio visual es el mensaje: lo que no está es tan importante como lo que está.',
+    tips:[
+      {icon:'🤍',text:'El espacio en blanco no es desperdicio — es el que le da valor al elemento.'},
+      {icon:'1️⃣',text:'Un solo foco por pieza. Si todo es importante, nada lo es.'},
+      {icon:'✨',text:'La calidad del elemento que queda tiene que ser impecable.'},
+    ],
+    elements:[
+      {type:'logo',   x:140, y:120, w:100, h:100},
+      {type:'linea',  x:150, y:240, w:80,  h:2},
+      {type:'titulo', x:80,  y:258, w:220, h:40},
+    ]
+  },
+  {
+    id:'diagonal',
+    name:'Diagonal',
+    principle:'Movimiento y energía',
+    desc:'Las líneas diagonales generan dinamismo. Rompé la horizontalidad para transmitir velocidad, acción o creatividad. El ojo no puede quedarse quieto.',
+    tips:[
+      {icon:'⚡',text:'La diagonal siempre crea tensión — usala cuando la marca tiene energía.'},
+      {icon:'🎯',text:'El texto nunca en diagonal: los bloques de texto siempre horizontales.'},
+      {icon:'🔺',text:'Una forma inclinada de fondo ya genera el efecto — no hace falta más.'},
+    ],
+    elements:[
+      {type:'forma',    x:-40, y:-40, w:300, h:260, color:'#B4ACFF', rotate:'-15deg'},
+      {type:'logo',     x:20,  y:20,  w:55,  h:55},
+      {type:'titulo',   x:30,  y:185, w:220, h:50},
+      {type:'subtitulo',x:30,  y:248, w:220, h:30},
+      {type:'imagen',   x:220, y:140, w:150, h:200},
+    ]
+  },
+];
+
+const BG_COLORS = [
+  {c:'#FFFFFF',label:'Blanco'},
+  {c:'#FAF8FF',label:'Crema'},
+  {c:'#7B62F2',label:'Violeta'},
+  {c:'#B4ACFF',label:'Lavanda'},
+  {c:'#6BFFA9',label:'Menta'},
+  {c:'#221A3D',label:'Tinta'},
+  {c:'#F5F3FF',label:'Lila suave'},
+  {c:'#E8FFF4',label:'Menta suave'},
+];
+
+const ELEM_DEFAULTS = {
+  logo:      {w:70,  h:70,  label:'LOGO'},
+  titulo:    {w:220, h:44,  label:'Tu Título Acá'},
+  subtitulo: {w:200, h:28,  label:'Subtítulo o tagline'},
+  cuerpo:    {w:200, h:60,  label:'Cuerpo de texto. Acá va la descripción, propuesta de valor o lo que quieras comunicar en esta pieza.'},
+  imagen:    {w:150, h:150, label:'Imagen'},
+  forma:     {w:120, h:120, label:'', color:'#B4ACFF'},
+  linea:     {w:120, h:3,   label:''},
+};
+
+// ─── STATE ───────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+let selectedId = null;
+let elements = [];
+let currentLayout = null;
+let bgColor = '#FFFFFF';
+let elCounter = 0;
+
+// ─── TOAST ───────────────────────────────────────────────
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+// ─── LAYOUTS ─────────────────────────────────────────────
+function buildLayoutThumbs(){
+  const grid = document.getElementById('layoutGrid');
+  LAYOUTS.forEach(l=>{
+    const thumb = document.createElement('div');
+    thumb.className = 'layout-thumb';
+    thumb.id = 'lt-'+l.id;
+    thumb.innerHTML = `${layoutSVG(l)}<div class="layout-name">${l.name}</div>`;
+    thumb.addEventListener('click',()=> applyLayout(l));
+    grid.appendChild(thumb);
+  });
+}
+
+function layoutSVG(l){
+  const W=70,H=70;
+  const rects = l.elements.map(e=>{
+    const sx=380,sy=380;
+    const x=Math.max(0,e.x)*W/sx, y=Math.max(0,e.y)*H/sy;
+    const w=Math.min(e.w,380)*W/sx, h=Math.min(e.h,380)*H/sy;
+    const colors={logo:'#7B62F2',titulo:'#221A3D',subtitulo:'#B4ACFF',cuerpo:'#E4DFFF',imagen:'#D4F5E5',forma:e.color||'#B4ACFF',linea:'#7B62F2'};
+    const fill=colors[e.type]||'#E4DFFF';
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" opacity="0.85"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+}
+
+function applyLayout(layout){
+  currentLayout = layout;
+  elements = [];
+  canvas.innerHTML = '';
+  layout.elements.forEach(e=>{
+    const id = 'el-'+(++elCounter);
+    const el = {
+      id, type:e.type,
+      x:e.x, y:e.y, w:e.w, h:e.h,
+      color: e.color || null,
+      rotate: e.rotate || null,
+    };
+    elements.push(el);
+    renderElement(el);
+  });
+  document.querySelectorAll('.layout-thumb').forEach(t=>t.classList.remove('active'));
+  document.getElementById('lt-'+layout.id).classList.add('active');
+  updatePrinciplePanel(layout);
+  deselect();
+}
+
+function updatePrinciplePanel(layout){
+  document.getElementById('pTitle').textContent = layout.principle;
+  document.getElementById('pDesc').textContent = layout.desc;
+  const tipsList = document.getElementById('tipsList');
+  tipsList.innerHTML = layout.tips.map(t=>
+    `<div class="tip"><div class="tip-icon">${t.icon}</div><div class="tip-text">${t.text}</div></div>`
+  ).join('');
+}
+
+// ─── RENDER ELEMENTO ─────────────────────────────────────
+function getElStyle(el){
+  const styles = {
+    logo:      `background:${el.color||'#7B62F2'};border-radius:8px;`,
+    titulo:    `font-size:${Math.max(14,el.h*0.5)}px;`,
+    subtitulo: `font-size:${Math.max(10,el.h*0.45)}px;`,
+    cuerpo:    `font-size:9px;`,
+    imagen:    `border-radius:6px;`,
+    forma:     `background:${el.color||'#B4ACFF'};border-radius:6px;`,
+    linea:     `background:${el.color||'#7B62F2'};`,
+  };
+  return styles[el.type]||'';
+}
+
+function getElContent(el){
+  const defaults = ELEM_DEFAULTS[el.type]||{};
+  const c={
+    logo:`<div class="cel-logo" style="width:100%;height:100%;">${defaults.label||'LOGO'}</div>`,
+    titulo:`<div class="cel-titulo" style="width:100%;${getElStyle(el)}">${defaults.label}</div>`,
+    subtitulo:`<div class="cel-subtitulo" style="width:100%;${getElStyle(el)}">${defaults.label}</div>`,
+    cuerpo:`<div class="cel-cuerpo" style="width:100%;${getElStyle(el)}">${defaults.label}</div>`,
+    imagen:`<div class="cel-imagen" style="width:100%;height:100%;">📷 Imagen</div>`,
+    forma:``,
+    linea:``,
+  };
+  return c[el.type]||'';
+}
+
+function renderElement(el){
+  const div = document.createElement('div');
+  div.className = 'cel cel-'+el.type;
+  div.id = el.id;
+  div.style.cssText = `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;${getElStyle(el)}${el.rotate?`transform:rotate(${el.rotate});`:''}`;
+  div.innerHTML = getElContent(el);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'cel-del';
+  delBtn.textContent = '×';
+  delBtn.addEventListener('click', e=>{ e.stopPropagation(); removeElement(el.id); });
+  div.appendChild(delBtn);
+
+  const resizeHandle = document.createElement('div');
+  resizeHandle.className = 'cel-resize';
+  resizeHandle.addEventListener('pointerdown', e=> startResize(e, el, div));
+  div.appendChild(resizeHandle);
+
+  div.addEventListener('pointerdown', e=>{
+    if(e.target === delBtn || e.target === resizeHandle) return;
+    e.preventDefault();
+    startDrag(e, el, div);
+  });
+
+  div.addEventListener('click', e=>{
+    e.stopPropagation();
+    select(el.id);
+  });
+
+  canvas.appendChild(div);
+}
+
+function removeElement(id){
+  elements = elements.filter(e=>e.id!==id);
+  const div = document.getElementById(id);
+  if(div) div.remove();
+  if(selectedId===id) selectedId=null;
+}
+
+// ─── DRAG ────────────────────────────────────────────────
+function startDrag(e, el, div){
+  select(el.id);
+  div.setPointerCapture(e.pointerId);
+  const rect = canvas.getBoundingClientRect();
+  const startX = e.clientX - rect.left - el.x;
+  const startY = e.clientY - rect.top  - el.y;
+
+  function onMove(ev){
+    const cx = ev.clientX - rect.left - startX;
+    const cy = ev.clientY - rect.top  - startY;
+    el.x = Math.max(-el.w+20, Math.min(canvas.offsetWidth-20, cx));
+    el.y = Math.max(-el.h+20, Math.min(canvas.offsetHeight-20, cy));
+    div.style.left = el.x+'px';
+    div.style.top  = el.y+'px';
+  }
+  div.addEventListener('pointermove', onMove);
+  div.addEventListener('pointerup', ()=> div.removeEventListener('pointermove', onMove), {once:true});
+}
+
+// ─── RESIZE ──────────────────────────────────────────────
+function startResize(e, el, div){
+  e.stopPropagation(); e.preventDefault();
+  div.setPointerCapture(e.pointerId);
+  const startX = e.clientX, startY = e.clientY;
+  const startW = el.w, startH = el.h;
+  function onMove(ev){
+    el.w = Math.max(30, startW + (ev.clientX - startX));
+    el.h = Math.max(10, startH + (ev.clientY - startY));
+    div.style.width  = el.w+'px';
+    div.style.height = el.h+'px';
+    // Update font size on resize
+    if(el.type==='titulo')   div.querySelector('.cel-titulo').style.fontSize   = Math.max(14,el.h*0.5)+'px';
+    if(el.type==='subtitulo')div.querySelector('.cel-subtitulo').style.fontSize= Math.max(10,el.h*0.45)+'px';
+  }
+  div.addEventListener('pointermove', onMove);
+  div.addEventListener('pointerup', ()=> div.removeEventListener('pointermove', onMove), {once:true});
+}
+
+// ─── SELECT ──────────────────────────────────────────────
+function select(id){
+  deselect();
+  selectedId = id;
+  const div = document.getElementById(id);
+  if(div) div.classList.add('selected');
+}
+function deselect(){
+  if(selectedId){
+    const div = document.getElementById(selectedId);
+    if(div) div.classList.remove('selected');
+    selectedId = null;
+  }
+}
+canvas.addEventListener('click', ()=> deselect());
+
+// ─── ADD ELEMENT ─────────────────────────────────────────
+function addElement(type){
+  const def = ELEM_DEFAULTS[type];
+  const id = 'el-'+(++elCounter);
+  const el = {
+    id, type,
+    x: Math.random()*(380-def.w-20)+10,
+    y: Math.random()*(380-def.h-20)+10,
+    w: def.w, h: def.h,
+    color: def.color || null,
+    rotate: null,
+  };
+  elements.push(el);
+  renderElement(el);
+  select(id);
+}
+
+// ─── BG COLORS ───────────────────────────────────────────
+function buildBgColors(){
+  const wrap = document.getElementById('bgColors');
+  BG_COLORS.forEach(c=>{
+    const sw = document.createElement('button');
+    sw.className = 'bg-swatch' + (c.c===bgColor?' active':'');
+    sw.style.background = c.c;
+    if(c.c==='#FFFFFF') sw.style.border = '1.5px solid #E4DFFF';
+    sw.title = c.label;
+    sw.addEventListener('click',()=>{
+      bgColor = c.c;
+      canvas.style.background = bgColor;
+      document.querySelectorAll('.bg-swatch').forEach(s=>s.classList.remove('active'));
+      sw.classList.add('active');
+    });
+    wrap.appendChild(sw);
+  });
+}
+
+// ─── GRILLA ──────────────────────────────────────────────
+document.getElementById('gridToggle').addEventListener('change', e=>{
+  canvas.classList.toggle('grid-on', e.target.checked);
+});
+
+// ─── RESET / EXPORT ──────────────────────────────────────
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  elements = []; canvas.innerHTML = ''; currentLayout = null;
+  document.querySelectorAll('.layout-thumb').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pTitle').textContent = 'Elegí un layout';
+  document.getElementById('pDesc').textContent = 'Seleccioná uno de los layouts de la izquierda para ver el principio de composición que lo explica.';
+  document.getElementById('tipsList').innerHTML = '';
+  showToast('Canvas limpio');
+});
+
+document.getElementById('exportBtn').addEventListener('click', async ()=>{
+  deselect();
+  canvas.classList.add('exporting');
+  await new Promise(r=>setTimeout(r,60));
+  const c = await html2canvas(canvas,{backgroundColor:bgColor,scale:2,useCORS:true});
+  canvas.classList.remove('exporting');
+  const link = document.createElement('a');
+  link.download = 'composicion-'+(currentLayout?currentLayout.id:'libre')+'.png';
+  link.href = c.toDataURL('image/png');
+  link.click();
+  showToast('Composición exportada');
+});
+
+// ─── INIT ────────────────────────────────────────────────
+buildLayoutThumbs();
+buildBgColors();
+</script>
+</body>
+</html>
